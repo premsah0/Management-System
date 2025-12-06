@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Weddings at Castor Retreat</title>
+
+    <!-- External Libs -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=cinzel+Decorative:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lato:wght@300;400;700&family=Poppins:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+      /* --- GLOBAL VARIABLES --- */
+      :root {
+        --primary: #1a3c34;
+        --gold: #d4af37; /* Unified Gold */
+        --gold-light: #f3e5ab;
+        --text: #2c3e50;
+        --cream: #fcfaf8;
+        --bg-dark: #121212;
+        --white: #ffffff;
+        --accent-color: #c94b4b; /* From Form */
+        --text-gray: #b0b0b0;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Lato", sans-serif;
+        background: var(--cream);
+        color: var(--text);
+        overflow-x: hidden;
+      }
+      h1,
+      h2,
+      h3,
+      .decorative,
+      .col-header {
+        font-family: "Playfair Display", serif;
+      }
+      .decorative {
+        font-family: "Cinzel Decorative";
+      }
+
+      /* --- NAV --- */
+      nav {
+        background: transparent; /* Initial Transparent */
+        padding: 1.2rem 5%;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        position: fixed;
+        width: 100%;
+        top: 0;
+        z-index: 1000;
+        transition: all 0.4s ease; /* Smoother transition */
+      }
+
+      /* Scrolled State (Solid) */
+      nav.scrolled {
+        background: rgba(255, 255, 255, 0.95);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        padding: 0.8rem 5%; /* Slight shrink effect */
+      }
+
+      .logo {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: white; /* Initial White Text */
+        letter-spacing: 2px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: color 0.3s;
+      }
+
+      nav.scrolled .logo {
+        color: var(--primary);
+      }
+
+      /* Spinning Logo Animation */
+      .logo-icon {
+        color: var(--gold);
+        animation: spinLogo 10s linear infinite;
+      }
+      @keyframes spinLogo {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 2rem;
+        list-style: none;
+      }
+      .nav-links a {
+        text-decoration: none;
+        color: white; /* Initial White Text */
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: color 0.3s;
+      }
+
+      nav.scrolled .nav-links a {
+        color: var(--text);
+      }
+      .nav-links a:hover {
+        color: var(--gold) !important;
+      }
+
+      .cta-btn {
+        background: var(--gold);
+        color: white;
+        padding: 0.8rem 2rem;
+        text-decoration: none;
+        font-weight: bold;
+        border-radius: 2px;
+        transition: background 0.3s;
+        cursor: pointer;
+      }
+      .cta-btn:hover {
+        background: #b89325;
+      }
+
+      /* --- HERO SLIDER --- */
+      .hero-container {
+        height: 100vh;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+        margin-top: 0;
+      }
+      .swiper {
+        width: 100%;
+        height: 100%;
+      }
+      .slide-bg {
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        transition: transform 8s ease;
+      }
+      .swiper-slide-active .slide-bg {
+        transform: scale(1.1);
+      }
+      .slide-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.3);
+        z-index: 1;
+      }
+      .hero-content {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 10;
+        text-align: center;
+        color: white;
+        width: 90%;
+        max-width: 800px;
+      }
+      .hero-content h1 {
+        font-size: 4rem;
+        text-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+        margin-bottom: 20px;
+        line-height: 1.2;
+      }
+      .hero-content p {
+        font-size: 1.2rem;
+        letter-spacing: 1px;
+      }
+
+      /* --- SECTIONS --- */
+      section {
+        padding: 5rem 8%;
+      }
+      .section-header {
+        text-align: center;
+        margin-bottom: 4rem;
+      }
+      .section-tag {
+        color: var(--gold);
+        font-size: 1.2rem;
+        display: block;
+        margin-bottom: 10px;
+      }
+      .section-header h2 {
+        font-size: 3rem;
+        color: var(--primary);
+      }
+
+      /* --- VENUES SECTION (EXPLORE) --- */
+      #venues {
+        padding: 6rem 8%;
+        background: linear-gradient(
+          135deg,
+          #ffffff 0%,
+          #fcfbf9 40%,
+          #ffffff 100%
+        );
+        position: relative;
+        overflow: hidden;
+      }
+      #venues::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: 0;
+        width: 200%;
+        height: 200%;
+        background: repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 400px,
+          rgba(197, 164, 126, 0.03) 400px,
+          rgba(197, 164, 126, 0.03) 500px
+        );
+        pointer-events: none;
+      }
+      .explore-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 4rem;
+        flex-wrap: wrap;
+        gap: 2rem;
+        position: relative;
+        z-index: 2;
+      }
+      .header-left {
+        max-width: 600px;
+      }
+      .header-left h2 {
+        font-size: 3rem;
+        color: var(--text);
+        line-height: 1.1;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+      }
+      .header-dash {
+        display: inline-block;
+        width: 30px;
+        height: 1px;
+        background: var(--text);
+        vertical-align: middle;
+        margin-right: 10px;
+        margin-bottom: 8px;
+      }
+      .header-tagline {
+        font-family: "Lato", sans-serif;
+        font-size: 0.85rem;
+        color: #888;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        display: block;
+        margin-top: 10px;
+      }
+      .header-right {
+        max-width: 450px;
+        padding-bottom: 5px;
+      }
+      .header-right p {
+        color: #666;
+        font-size: 1rem;
+        line-height: 1.6;
+      }
+
+      .venue-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        position: relative;
+        z-index: 2;
+      }
+      .venue-item {
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.3s ease;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .venue-item:hover {
+        transform: translateY(-5px);
+      }
+      .image-frame {
+        position: relative;
+        height: 400px;
+        width: 100%;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+      }
+      .image-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.8s ease;
+      }
+      .venue-item:hover .image-frame img {
+        transform: scale(1.05);
+      }
+      .image-frame::after {
+        content: "";
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.8);
+        pointer-events: none;
+        z-index: 2;
+        transition: border-color 0.3s ease;
+      }
+      .venue-item:hover .image-frame::after {
+        border-color: #fff;
+      }
+
+      .venue-text {
+        padding: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+      }
+      .venue-text h3 {
+        font-size: 1.25rem;
+        color: var(--text);
+        font-weight: 600;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        transition: color 0.4s ease;
+      }
+      .venue-text h3::before {
+        content: "";
+        display: inline-block;
+        width: 25px;
+        height: 1px;
+        background-color: var(--gold);
+        margin-right: 15px;
+        transition: all 0.4s;
+      }
+      .venue-text p {
+        font-family: "Lato", sans-serif;
+        font-size: 0.9rem;
+        color: #777;
+        margin-left: 40px;
+        line-height: 1.6;
+      }
+      .book-btn-small {
+        display: inline-block;
+        margin-left: 40px;
+        padding: 10px 25px;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-weight: 700;
+        color: var(--gold);
+        border: 1px solid var(--gold);
+        transition: all 0.4s ease;
+        width: fit-content;
+      }
+
+      .venue-item:hover .venue-text h3 {
+        color: var(--gold);
+      }
+      .venue-item:hover .venue-text h3::before {
+        width: 45px;
+        background-color: var(--text);
+      }
+      .venue-item:hover .book-btn-small {
+        background-color: var(--gold);
+        color: #fff;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 15px rgba(197, 164, 126, 0.3);
+      }
+
+      /* --- MAP --- */
+      #map-section {
+        height: 450px;
+        width: 100%;
+        border-radius: 4px;
+        z-index: 0;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      }
+
+      /* --- FOOTER --- */
+      .footer-wrapper {
+        position: relative;
+        background-color: var(--bg-dark);
+        color: var(--white);
+        overflow: hidden;
+        padding-top: 4rem;
+        border-top: 4px solid var(--gold);
+      }
+      .footer-bg-animation {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 200%;
+        height: 100%;
+        background: linear-gradient(
+          120deg,
+          var(--bg-dark) 0%,
+          #1e1e1e 25%,
+          #2a2510 50%,
+          #1e1e1e 75%,
+          var(--bg-dark) 100%
+        );
+        background-size: 50% 100%;
+        opacity: 0.4;
+        animation: shimmerBackground 15s linear infinite;
+        pointer-events: none;
+        z-index: 0;
+      }
+      @keyframes shimmerBackground {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(-50%);
+        }
+      }
+      .footer-container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 5%;
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 1.5fr 0.8fr 0.8fr 1.2fr;
+        gap: 2.5rem;
+        opacity: 0;
+        transform: translateY(50px);
+        transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
+      }
+      .footer-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .brand-section h2 {
+        font-size: 2rem;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: var(--white);
+      }
+      .brand-icon {
+        color: var(--gold);
+        font-size: 2.2rem;
+        transition: transform 1s ease;
+        animation: slowSpin 10s linear infinite;
+      }
+      .brand-section:hover .brand-icon {
+        animation: none;
+        transform: rotate(360deg) scale(1.1);
+      }
+      @keyframes slowSpin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .tagline {
+        font-size: 0.7rem;
+        letter-spacing: 3px;
+        color: var(--gold);
+        margin-bottom: 2rem;
+        margin-left: 3px;
+        opacity: 0.8;
+        display: block;
+      }
+
+      .address-card {
+        background: rgba(255, 255, 255, 0.03);
+        padding: 15px;
+        border-left: 2px solid #444;
+        margin-bottom: 15px;
+        transition: all 0.4s ease;
+        cursor: default;
+      }
+      .address-card:hover {
+        background: rgba(212, 175, 55, 0.1);
+        border-left: 3px solid var(--gold);
+        transform: translateX(10px);
+        box-shadow: -5px 5px 15px rgba(0, 0, 0, 0.3);
+      }
+      .hotel-name {
+        color: var(--gold);
+        font-weight: 700;
+        display: block;
+        font-size: 0.9rem;
+        margin-bottom: 5px;
+      }
+      .hotel-addr {
+        font-size: 0.85rem;
+        color: var(--text-gray);
+        line-height: 1.5;
+      }
+
+      .col-header {
+        color: var(--gold);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 1.5rem;
+        position: relative;
+        display: inline-block;
+        font-size: 1.1rem;
+      }
+      .col-header::after {
+        content: "";
+        position: absolute;
+        bottom: -5px;
+        left: 50%;
+        width: 0;
+        height: 1px;
+        background: var(--gold);
+        transition: all 0.4s ease;
+        transform: translateX(-50%);
+      }
+      .footer-col:hover .col-header::after {
+        width: 100%;
+      }
+
+      .link-list {
+        list-style: none;
+      }
+      .link-list li {
+        margin-bottom: 0.6rem;
+        overflow: hidden;
+      }
+      .link-list a {
+        text-decoration: none;
+        color: var(--text-gray);
+        font-size: 0.95rem;
+        display: inline-block;
+        transition: all 0.3s;
+        position: relative;
+      }
+      .link-list a:hover {
+        color: var(--white);
+        transform: translateX(15px);
+        text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+      }
+      .link-list a::before {
+        content: "→";
+        position: absolute;
+        left: -20px;
+        opacity: 0;
+        color: var(--gold);
+        transition: all 0.3s ease;
+      }
+      .link-list a:hover::before {
+        left: -15px;
+        opacity: 1;
+      }
+
+      .bottom-bar {
+        margin-top: 3rem;
+        padding: 2rem 5%;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        position: relative;
+        z-index: 2;
+        background: rgba(0, 0, 0, 0.2);
+      }
+      .contact-unit {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .contact-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--white);
+        font-size: 1.1rem;
+        transition: transform 0.3s;
+      }
+      .contact-row:hover {
+        transform: scale(1.05);
+      }
+      .contact-row i {
+        color: var(--gold);
+        animation: pulseIcon 2s infinite;
+      }
+      @keyframes pulseIcon {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.2);
+          opacity: 0.7;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+
+      .social-group {
+        display: flex;
+        gap: 15px;
+      }
+      .social-orb {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--white);
+        text-decoration: none;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.4s;
+        position: relative;
+        overflow: hidden;
+      }
+      .social-orb:hover {
+        transform: translateY(-5px) rotate(360deg);
+        background: var(--gold);
+        color: #000;
+        border-color: var(--gold);
+      }
+      .clock-container {
+        font-family: "Playfair Display";
+        color: var(--gold);
+        font-size: 1.2rem;
+        padding: 5px 15px;
+        border: 1px solid var(--gold);
+        border-radius: 30px;
+        background: rgba(212, 175, 55, 0.05);
+      }
+      .copyright {
+        text-align: left;
+        padding-left: 5%;
+        padding-bottom: 2rem;
+        font-size: 0.8rem;
+        color: #666;
+        letter-spacing: 1px;
+        position: relative;
+        z-index: 2;
+      }
+      .scroll-top-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 50px;
+        height: 50px;
+        background: var(--primary);
+        color: white;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s;
+        z-index: 100;
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      .scroll-top-btn.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .scroll-top-btn:hover {
+        background: var(--gold);
+        transform: translateY(-5px);
+      }
+
+
+
+      /* Form Specifics */
+
+
+      /* --- RESPONSIVE --- */
+      @media (max-width: 968px) {
+        .venue-grid {
+          grid-template-columns: 1fr;
+        }
+        .footer-container {
+          grid-template-columns: 1fr 1fr;
+        }
+        .explore-header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .form-wrapper {
+          grid-template-columns: 1fr;
+          gap: 30px;
+        }
+        .hero-content h1 {
+          font-size: 2.5rem;
+        }
+        nav {
+          background: rgba(255, 255, 255, 0.95);
+        } /* Force solid on mobile for readability if menu opens? Or keep transparent but check contrast. Safest is solid or slightly dark for mobile menu visibility if distinct */
+        .logo,
+        .nav-links a {
+          color: var(--primary) !important;
+        }
+      }
+      @media (max-width: 768px) {
+        .nav-links {
+          display: none;
+        }
+        .venue-card {
+          flex-direction: column;
+        } /* Fallback */
+        .footer-container {
+          grid-template-columns: 1fr;
+        }
+        .bottom-bar {
+          flex-direction: column;
+          gap: 20px;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- NAV -->
+    <nav id="navbar">
+      <div class="logo decorative">
+        <i class="fa-solid fa-dharmachakra logo-icon"></i>
+        CASTOR <span>RETREAT</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#venues">Venues</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <!-- Button triggers modal -->
+      <a href="form.html" class="cta-btn">Registration Inquiry</a>
+
+    </nav>
+
+    <!-- HERO -->
+    <div class="hero-container" id="home">
+      <div class="swiper mySwiper">
+        <div class="swiper-wrapper">
+          <div class="swiper-slide">
+            <div class="slide-overlay"></div>
+            <div class="slide-bg" style="background-image: url('3.jpg')"></div>
+          </div>
+          <div class="swiper-slide">
+            <div class="slide-overlay"></div>
+            <div class="slide-bg" style="background-image: url('1.jpg')"></div>
+          </div>
+          <div class="swiper-slide">
+            <div class="slide-overlay"></div>
+            <div class="slide-bg" style="background-image: url('2.jpg')"></div>
+          </div>
+          <div class="swiper-slide">
+            <div class="slide-overlay"></div>
+            <div class="slide-bg" style="background-image: url('4.jpg')"></div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-content">
+        <h1 class="decorative">Your Forever Begins Here</h1>
+        <p>Luxury Weddings in Siliguri, Bagdogra & Gangtok</p>
+      </div>
+    </div>
+
+    <!-- VENUES -->
+    <section id="venues">
+      <div class="explore-header" data-aos="fade-up">
+        <div class="header-left">
+          <h2>
+            <span class="header-dash"></span>EXPLORE CASTOR<br /><span
+              >HOTELS</span
+            >
+          </h2>
+          <span class="header-tagline"
+            >Distinctive. Delightful. Discovered with Ease.</span
+          >
+        </div>
+        <div class="header-right">
+          <p>
+            A collection of elegant stays across Siliguri, Bagdogra, and Gangtok
+            - each crafted with comfort, character, and quiet charm.
+          </p>
+        </div>
+      </div>
+
+      <div class="venue-grid">
+        <a
+          href="form.html"
+          class="venue-item"
+          data-aos="fade-up"
+          data-aos-delay="100"
+        >
+          <div class="image-frame">
+            <img src="surya.jpg" alt="Bagdogra Hotel" />
+          </div>
+          <div class="venue-text">
+            <h3>Surya Eco Retreat</h3>
+            <p>Nature Meets Comfort in Bagdogra</p>
+            <span class="book-btn-small">Book This Stay</span>
+          </div>
+        </a>
+        <a
+          href="form.html"
+          class="venue-item"
+          data-aos="fade-up"
+          data-aos-delay="200"
+        >
+          <div class="image-frame">
+            <img src="surya2.jpg" alt="Gangtok Hotel" />
+          </div>
+          <div class="venue-text">
+            <h3>Surya Dzongkar</h3>
+            <p>Hillside Comfort in Gangtok</p>
+            <span class="book-btn-small">Book This Stay</span>
+          </div>
+        </a>
+        <a
+          href="form.html"
+          class="venue-item"
+          data-aos="fade-up"
+          data-aos-delay="300"
+        >
+          <div class="image-frame">
+            <img src="surya3.jpg" alt="Siliguri Hotel" />
+          </div>
+          <div class="venue-text">
+            <h3>Hotel Surya Grand</h3>
+            <p>Stylish Stays in Siliguri</p>
+            <span class="book-btn-small">Book This Stay</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- MAP/CONTACT -->
+    <section id="contact">
+      <div class="section-header"><h2 class="decorative">Find Us</h2></div>
+      <div id="map-section"></div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer-wrapper" id="main-footer">
+      <div class="footer-bg-animation"></div>
+      <div class="footer-container">
+        <div class="footer-col brand-section">
+          <h2><i class="fa-solid fa-dharmachakra brand-icon"></i> CASTOR</h2>
+          <span class="tagline">SHARPENING HOSPITALITY</span>
+          <div class="address-card">
+            <span class="hotel-name">Hotel Surya Grand Siliguri</span>
+            <span class="hotel-addr"
+              >Nanak Plaza, Sevoke Road, Siliguri 734001</span
+            >
+          </div>
+          <div class="address-card">
+            <span class="hotel-name">Surya Eco Retreat Bagdogra</span>
+            <span class="hotel-addr"
+              >Near Bagdogra International Airport, 734014</span
+            >
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4 class="col-header">Quick Links</h4>
+          <ul class="link-list">
+            <li><a href="#">Home</a></li>
+            <li><a href="#">Career</a></li>
+            <li><a href="#">Blog</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="col-header">Support</h4>
+          <ul class="link-list">
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">FAQs</a></li>
+            <li><a href="#">Contact Us</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4 class="col-header">Experience</h4>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px">
+            <ul class="link-list">
+              <li><a href="#">Dining</a></li>
+              <li><a href="#">Gallery</a></li>
+            </ul>
+            <ul class="link-list">
+              <li><a href="#">Offers</a></li>
+              <li><a href="#">Meetings</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="bottom-bar">
+        <div class="contact-unit">
+          <div class="contact-row">
+            <i class="fa-solid fa-mobile-screen"></i> +91 91444 01072
+          </div>
+          <div class="contact-row">
+            <i class="fa-regular fa-envelope"></i> castorretreat@gmail.com
+          </div>
+        </div>
+        <div class="social-group">
+          <a href="#" class="social-orb"
+            ><i class="fa-brands fa-facebook-f"></i
+          ></a>
+          <a href="#" class="social-orb"
+            ><i class="fa-brands fa-instagram"></i
+          ></a>
+        </div>
+        <div class="clock-container">
+          <i class="fa-regular fa-clock"></i> <span id="time">00:00:00</span>
+        </div>
+      </div>
+      <div class="copyright">COPYRIGHT © CASTOR RETREAT, 2025.</div>
+      <button class="scroll-top-btn" id="scrollTopBtn" onclick="scrollToTop()">
+        <i class="fa-solid fa-arrow-up"></i>
+      </button>
+    </footer>
+
+    <!-- MODAL OVERLAY -->
+    <!-- <div class="modal-overlay" id="enquiryModal">
+
+        <div class="modal-content">
+            <span class="close-modal-btn" onclick="closeModal()">&times;</span>
+            
+            <div class="form-header">
+                <h2>Reservation Enquiry</h2>
+                <p class="form-subtitle">Fill out the form below to enquire about availability.</p>
+            </div>
+
+            <form onsubmit="animateSubmit(event)">
+                <div class="form-wrapper">
+                    <div class="booking-column">
+                        <h3>Booking Detail</h3>
+                        <div class="input-row">
+                            <div class="input-group">
+                                <input type="text" onfocus="(this.type='date')" onblur="(this.type='text')" required>
+                                <label>Check In</label><i class="fas fa-calendar-alt icon-suffix"></i>
+                            </div>
+                            <div class="input-group">
+                                <input type="text" onfocus="(this.type='date')" onblur="(this.type='text')" required>
+                                <label>Check Out</label><i class="fas fa-calendar-alt icon-suffix"></i>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <select required>
+                                <option value="" disabled selected></option>
+                                <option value="hotel1">Hotel Surya Grand Siliguri</option>
+                                <option value="hotel2">Surya Eco Retreat Bagdogra</option>
+                                <option value="hotel3">Surya Dzongkar Residency Gangtok</option>
+                                
+                            </select>
+                            <label>Select Hotel</label><i class="fas fa-chevron-down icon-suffix"></i>
+                        </div>
+                        <div class="input-group">
+                            <textarea rows="3" required></textarea>
+                            <label>Message / Requirements</label>
+                        </div>
+                    </div>
+
+                    <div class="personal-column">
+                        <h3>Personal Detail</h3>
+                        <div class="input-row">
+                            <div class="input-group"><input type="text" required><label>Full Name</label></div>
+                            <div class="input-group"><input type="tel" required><label>Phone No</label></div>
+                        </div>
+                        <div class="input-group"><input type="email" required><label>Email ID</label></div>
+                        <div class="input-group"><input type="text" required><label>Address</label></div>
+                        
+                        <div class="captcha-box">
+                            <i class="far fa-image"></i> <span>Captcha: <strong>89F2d</strong></span>
+                            <input type="text" style="width: 80px; margin-left: auto; border: 1px solid #ccc; padding: 5px;" placeholder="Code">
+                        </div>
+
+                        <button type="submit" class="btn-submit" id="submitBtn">Send Enquiry</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div> -->
+
+    <!-- SCRIPTS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+      AOS.init();
+
+      // Slider
+      new Swiper(".mySwiper", {
+        effect: "slide",
+        speed: 2000,
+        loop: true,
+        autoplay: { delay: 4000 },
+      });
+
+      // Map
+      var map = L.map("map-section").setView([26.9, 88.6], 8);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(
+        map
+      );
+      L.marker([26.7271, 88.3953]).addTo(map).bindPopup("Siliguri");
+      L.marker([26.6967, 88.3267]).addTo(map).bindPopup("Bagdogra");
+      L.marker([27.3314, 88.6138]).addTo(map).bindPopup("Gangtok");
+      map.scrollWheelZoom.disable();
+
+
+
+      // Footer Animation
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target
+                .querySelector(".footer-container")
+                .classList.add("footer-visible");
+            }
+          });
+        },
+        { threshold: 0.2 }
+      );
+      observer.observe(document.getElementById("main-footer"));
+
+      // Clock
+      function updateClock() {
+        document.getElementById("time").innerText =
+          new Date().toLocaleTimeString([], { hour12: true });
+      }
+      setInterval(updateClock, 1000);
+      updateClock();
+
+      // Scroll to Top
+      const scrollBtn = document.getElementById("scrollTopBtn");
+      window.onscroll = function () {
+        if (
+          document.body.scrollTop > 300 ||
+          document.documentElement.scrollTop > 300
+        )
+          scrollBtn.classList.add("show");
+        else scrollBtn.classList.remove("show");
+      };
+      function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+
+      // Navbar Scroll Logic
+      const navbar = document.getElementById("navbar");
+      window.addEventListener("scroll", () => {
+        if (window.scrollY > 50) {
+          navbar.classList.add("scrolled");
+        } else {
+          navbar.classList.remove("scrolled");
+        }
+      });
+    </script>
+  </body>
+</html>

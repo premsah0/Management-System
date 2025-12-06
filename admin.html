@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Reservations</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --accent-color: #1e3c72;
+            --table-header: #1e3c72;
+            --table-row-hover: #f1f1f1;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--primary-bg);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--accent-color);
+        }
+
+        .refresh-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .refresh-btn:hover {
+            background: #162b55;
+        }
+
+        .table-container {
+            background: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        thead {
+            background: var(--table-header);
+            color: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 0.9rem;
+        }
+
+        th {
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        tr:hover {
+            background: var(--table-row-hover);
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #e0f7fa;
+            color: #006064;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1><i class="fas fa-database"></i> Reservation Dashboard</h1>
+        <button class="refresh-btn" onclick="fetchReservations()">
+            <i class="fas fa-sync-alt"></i> Refresh Data
+        </button>
+    </div>
+
+    <div class="table-container">
+        <table id="reservationsTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Guest Name</th>
+                    <th>Hotel</th>
+                    <th>Room Type</th>
+                    <th>Check In</th>
+                    <th>Check Out</th>
+                    <th>Guests (R/A/C)</th>
+                    <th>Phone</th>
+                    <th>Created At</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                <!-- Rows will be populated here -->
+            </tbody>
+        </table>
+        <div id="loading" class="loading">Loading data...</div>
+    </div>
+
+    <script>
+        async function fetchReservations() {
+            const tbody = document.getElementById('tableBody');
+            const loading = document.getElementById('loading');
+            
+            tbody.innerHTML = '';
+            loading.style.display = 'block';
+
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/reservations');
+                if (!response.ok) throw new Error('Failed to fetch');
+                
+                const data = await response.json();
+                
+                if (data.length === 0) {
+                    loading.textContent = 'No reservations found.';
+                    return;
+                }
+
+                loading.style.display = 'none';
+
+                data.forEach(row => {
+                    const tr = document.createElement('tr');
+                    // Format Date
+                    const created = new Date(row.created_at).toLocaleString();
+                    const checkIn = new Date(row.check_in).toLocaleDateString();
+                    const checkOut = new Date(row.check_out).toLocaleDateString();
+
+                    tr.innerHTML = `
+                        <td>#${row.id}</td>
+                        <td>
+                            <strong>${row.full_name}</strong><br>
+                            <span style="font-size:0.8em; color:#666">${row.email}</span>
+                        </td>
+                        <td>${row.hotel}</td>
+                        <td>${row.room_type}</td>
+                        <td>${checkIn}</td>
+                        <td>${checkOut}</td>
+                        <td>${row.rooms_count} / ${row.adults_count} / ${row.children_count}</td>
+                        <td>${row.phone}</td>
+                        <td style="font-size:0.85em; color:#777">${created}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+            } catch (err) {
+                console.error(err);
+                loading.textContent = 'Error loading data: ' + err.message;
+                loading.style.color = 'red';
+            }
+        }
+
+        // Initial Load
+        document.addEventListener('DOMContentLoaded', fetchReservations);
+    </script>
+
+</body>
+</html>

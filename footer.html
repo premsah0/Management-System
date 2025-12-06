@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultra Animated Castor Footer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --bg-panel: #1a1a1a;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --text-gray: #b0b0b0;
+            --white: #ffffff;
+        }
+
+        body { margin: 0; padding: 0; font-family: 'Lato', sans-serif; overflow-x: hidden; }
+
+        /* --- ANIMATED BACKGROUND & CONTAINER --- */
+        .footer-wrapper {
+            position: relative;
+            background-color: var(--bg-dark);
+            color: var(--white);
+            overflow: hidden;
+            padding-top: 4rem;
+            border-top: 4px solid var(--gold);
+        }
+
+        /* The Shimmering Background Effect */
+        .footer-bg-animation {
+            position: absolute;
+            top: 0; left: 0; width: 200%; height: 100%;
+            background: linear-gradient(120deg, var(--bg-dark) 0%, #1e1e1e 25%, #2a2510 50%, #1e1e1e 75%, var(--bg-dark) 100%);
+            background-size: 50% 100%;
+            opacity: 0.4;
+            animation: shimmerBackground 15s linear infinite;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes shimmerBackground {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .footer-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 5%;
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: 1.5fr 0.8fr 0.8fr 1.2fr;
+            gap: 2.5rem;
+            opacity: 0; /* Hidden initially for entrance animation */
+            transform: translateY(50px);
+            transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* The Class added via JS to trigger entrance */
+        .footer-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- LOGO SECTION --- */
+        .brand-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--white);
+        }
+
+        .brand-icon {
+            color: var(--gold);
+            font-size: 2.2rem;
+            transition: transform 1s ease;
+            animation: slowSpin 10s linear infinite;
+        }
+
+        .brand-section:hover .brand-icon {
+            animation: none; /* Stop continuous spin to allow fast hover spin */
+            transform: rotate(360deg) scale(1.1);
+        }
+
+        @keyframes slowSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        .tagline {
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            color: var(--gold);
+            margin-bottom: 2rem;
+            margin-left: 3px;
+            opacity: 0.8;
+            display: block;
+        }
+
+        /* --- ADDRESS BLOCKS WITH GLOW --- */
+        .address-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-left: 2px solid #444;
+            margin-bottom: 15px;
+            transition: all 0.4s ease;
+            cursor: default;
+        }
+
+        .address-card:hover {
+            background: rgba(212, 175, 55, 0.1); /* Gold tint */
+            border-left: 3px solid var(--gold);
+            transform: translateX(10px);
+            box-shadow: -5px 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .hotel-name { color: var(--gold); font-weight: 700; display: block; font-size: 0.9rem; margin-bottom: 5px; }
+        .hotel-addr { font-size: 0.85rem; color: var(--text-gray); line-height: 1.5; }
+
+        /* --- LINKS WITH MAGNETIC SLIDE --- */
+        .col-header {
+            font-family: 'Playfair Display';
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+            position: relative;
+            display: inline-block;
+        }
+        
+        /* Underline expands from center */
+        .col-header::after {
+            content: ''; position: absolute; bottom: -5px; left: 50%; width: 0; height: 1px;
+            background: var(--gold); transition: all 0.4s ease; transform: translateX(-50%);
+        }
+        .footer-col:hover .col-header::after { width: 100%; }
+
+        .link-list { list-style: none; padding: 0; margin: 0; }
+        .link-list li { margin-bottom: 0.6rem; overflow: hidden; }
+
+        .link-list a {
+            text-decoration: none;
+            color: var(--text-gray);
+            font-size: 0.95rem;
+            display: inline-block;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+
+        .link-list a:hover {
+            color: var(--white);
+            transform: translateX(15px);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .link-list a::before {
+            content: '→';
+            position: absolute;
+            left: -20px;
+            opacity: 0;
+            color: var(--gold);
+            transition: all 0.3s ease;
+        }
+
+        .link-list a:hover::before {
+            left: -15px;
+            opacity: 1;
+        }
+
+        /* --- BOTTOM BAR --- */
+        .bottom-bar {
+            margin-top: 3rem;
+            padding: 2rem 5%;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .contact-unit {
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .contact-row {
+            display: flex; align-items: center; gap: 10px; color: var(--white); font-size: 1.1rem;
+            transition: transform 0.3s;
+        }
+        .contact-row:hover { transform: scale(1.05); }
+        .contact-row i { color: var(--gold); animation: pulseIcon 2s infinite; }
+
+        @keyframes pulseIcon { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.2); opacity: 0.7; } 100% { transform: scale(1); opacity: 1; } }
+
+        /* Social Orbs */
+        .social-group { display: flex; gap: 15px; }
+        .social-orb {
+            width: 45px; height: 45px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+            display: flex; align-items: center; justify-content: center;
+            color: var(--white);
+            text-decoration: none;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* Bouncy */
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Shine effect on orb */
+        .social-orb::after {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .social-orb:hover { transform: translateY(-5px) rotate(360deg); background: var(--gold); color: #000; border-color: var(--gold); }
+        .social-orb:hover::after { left: 100%; }
+
+        /* Clock */
+        .clock-container {
+            font-family: 'Playfair Display';
+            color: var(--gold);
+            font-size: 1.2rem;
+            padding: 5px 15px;
+            border: 1px solid var(--gold);
+            border-radius: 30px;
+            background: rgba(212, 175, 55, 0.05);
+        }
+
+        .copyright {
+            text-align: left;
+            padding-left: 5%;
+            padding-bottom: 2rem;
+            font-size: 0.8rem;
+            color: #666;
+            letter-spacing: 1px;
+            position: relative; z-index: 2;
+        }
+
+        /* --- BACK TO TOP ROCKET --- */
+        .scroll-top-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: #004d40; /* Teal from image */
+            color: white;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+            box-shadow: 0 0 20px rgba(0, 77, 64, 0.5);
+            transition: all 0.3s;
+            z-index: 100;
+            opacity: 0; transform: translateY(20px); /* Hidden by default */
+        }
+
+        .scroll-top-btn.show { opacity: 1; transform: translateY(0); }
+        .scroll-top-btn:hover { background: var(--gold); transform: translateY(-5px); }
+
+        /* Mobile */
+        @media (max-width: 900px) {
+            .footer-container { grid-template-columns: 1fr 1fr; }
+            .bottom-bar { flex-direction: column; gap: 20px; align-items: flex-start; }
+        }
+        @media (max-width: 600px) {
+            .footer-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div style="height: 120vh; background: #f0f0f0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+        <h1 style="font-family: 'Playfair Display'; font-size: 3rem; color: #333;">Welcome to Castor Retreat</h1>
+        <p style="font-family: 'Lato'; color: #666;">Scroll down to witness the footer reveal.</p>
+        <div style="margin-top: 20px; font-size: 2rem; color: #d4af37; animation: bounce 2s infinite;">↓</div>
+    </div>
+
+    <footer class="footer-wrapper" id="main-footer">
+        <div class="footer-bg-animation"></div>
+
+        <div class="footer-container">
+            <div class="footer-col brand-section">
+                <h2><i class="fa-solid fa-dharmachakra brand-icon"></i> CASTOR</h2>
+                <span class="tagline">SHARPENING HOSPITALITY</span>
+                
+                <div class="address-card">
+                    <span class="hotel-name">Hotel Surya Grand Siliguri</span>
+                    <span class="hotel-addr">Nanak Plaza, Sevoke Road, Siliguri 734001</span>
+                </div>
+                <div class="address-card">
+                    <span class="hotel-name">Surya Eco Retreat Bagdogra</span>
+                    <span class="hotel-addr">Near Bagdogra International Airport, 734014</span>
+                </div>
+                <div class="address-card">
+                    <span class="hotel-name">Surya Dzongkar Gangtok</span>
+                    <span class="hotel-addr">MG Marg, Gangtok, Sikkim, 737101</span>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="col-header">Quick Links</h4>
+                <ul class="link-list">
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">Career</a></li>
+                    <li><a href="#">Blog</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Cancellation Policy</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="col-header">&nbsp;</h4> <ul class="link-list">
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">FAQs</a></li>
+                    <li><a href="#">Testimonials</a></li>
+                    <li><a href="#">Terms & Conditions</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4 class="col-header">Experience</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <ul class="link-list">
+                        <li><a href="#">Our Hotels</a></li>
+                        <li><a href="#">Dining</a></li>
+                        <li><a href="#">Gallery</a></li>
+                        <li><a href="#">Siliguri</a></li>
+                    </ul>
+                    <ul class="link-list">
+                        <li><a href="#">Enquiry</a></li>
+                        <li><a href="#">Meetings</a></li>
+                        <li><a href="#">Offers</a></li>
+                        <li><a href="#">Gangtok</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-bar">
+            <div class="contact-unit">
+                <div class="contact-row"><i class="fa-solid fa-mobile-screen"></i> +91 91444 01072</div>
+                <div class="contact-row"><i class="fa-regular fa-envelope"></i> castorretreat@gmail.com</div>
+            </div>
+
+            <div class="social-group">
+                <a href="#" class="social-orb"><i class="fa-brands fa-facebook-f"></i></a>
+                <a href="#" class="social-orb"><i class="fa-brands fa-instagram"></i></a>
+                <a href="#" class="social-orb"><i class="fa-brands fa-x-twitter"></i></a>
+                <a href="#" class="social-orb"><i class="fa-brands fa-whatsapp"></i></a>
+            </div>
+
+            <div class="clock-container">
+                <i class="fa-regular fa-clock"></i> <span id="time">00:00:00</span>
+            </div>
+        </div>
+
+        <div class="copyright">
+            COPYRIGHT © CASTOR RETREAT, 2025.
+        </div>
+
+        <button class="scroll-top-btn" id="scrollTopBtn" onclick="scrollToTop()">
+            <i class="fa-solid fa-arrow-up"></i>
+        </button>
+
+    </footer>
+
+    <script>
+        // 1. Entrance Animation on Scroll (Intersection Observer)
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const container = entry.target.querySelector('.footer-container');
+                    container.classList.add('footer-visible');
+                }
+            });
+        }, { threshold: 0.2 }); // Trigger when 20% of footer is visible
+
+        observer.observe(document.getElementById('main-footer'));
+
+
+        // 2. Real-time Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('time').innerText = now.toLocaleTimeString([], { hour12: true });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+
+        // 3. Scroll To Top Logic
+        const scrollBtn = document.getElementById('scrollTopBtn');
+        
+        window.onscroll = function() {
+            if (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) {
+                scrollBtn.classList.add('show');
+            } else {
+                scrollBtn.classList.remove('show');
+            }
+        };
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+
+    <style>
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-20px);} 60% {transform: translateY(-10px);} }
+    </style>
+</body>
+</html>
